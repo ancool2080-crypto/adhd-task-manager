@@ -5,9 +5,10 @@ const ASSETS = ['./', './index.html', './manifest.json', './offline.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
+// 同じドメイン(github.io)の別アプリもキャッシュを共有しているため、消すのは「yururi-」で始まる自分の古いものだけ
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k)))
+    Promise.all(keys.filter(k => k.startsWith('yururi-') && k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k)))
   ).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
